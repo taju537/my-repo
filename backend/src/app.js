@@ -63,10 +63,16 @@ app.use(
 app.get('/api/health', async (req, res) => {
   try {
     const db = await checkConnection();
+    const { query } = require('./config/db');
+    const tablesRes = await query(
+      `SELECT COUNT(*)::int AS count FROM information_schema.tables WHERE table_schema = 'public'`
+    );
     res.json({
       status: 'ok',
       service: 'MedCore Centralized Healthcare API',
       database: db.db,
+      tables_count: tablesRes.rows[0].count,
+      bootstrap: req.app.locals.dbBootstrap || null,
       server_time: db.now,
     });
   } catch (err) {
@@ -74,6 +80,7 @@ app.get('/api/health', async (req, res) => {
       status: 'degraded',
       service: 'MedCore Centralized Healthcare API',
       database_error: err.message,
+      bootstrap: req.app.locals.dbBootstrap || null,
     });
   }
 });

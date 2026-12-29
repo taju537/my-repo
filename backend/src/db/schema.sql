@@ -3,7 +3,7 @@
 -- PostgreSQL Schema (Normalized, Multi-branch, Optimistic Concurrency, Audit)
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- gen_random_uuid() is built into PostgreSQL 13+ core (no superuser extension needed)
 
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
