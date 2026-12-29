@@ -2,17 +2,24 @@ const http = require('http');
 const app = require('./app');
 const env = require('./config/env');
 const { checkConnection } = require('./config/db');
+const { initDb } = require('./db/init');
+const { seed } = require('./db/seed');
 
 const server = http.createServer(app);
 
-server.listen(env.port, async () => {
-  console.log(`\n🚀 MedCore Healthcare API running on http://localhost:${env.port}`);
+async function bootstrapDatabase() {
   try {
     const info = await checkConnection();
     console.log(`✅ Connected to PostgreSQL database "${info.db}"`);
+    await initDb();
+    await seed();
+    console.log('✅ Database schema and seed data are ready.');
   } catch (err) {
-    console.warn(`⚠️  PostgreSQL not reachable yet: ${err.message}`);
-    console.warn('   Run "docker compose up -d" or start your local PostgreSQL 18 service and run "npm run db:setup".\n');
+    console.warn(`⚠️  PostgreSQL bootstrap skipped: ${err.message}`);
   }
-});
+}
 
+server.listen(env.port, async () => {
+  console.log(`\n🚀 MedCore Healthcare API running on http://localhost:${env.port}`);
+  await bootstrapDatabase();
+});
