@@ -1,0 +1,40 @@
+const { Pool } = require('pg');
+const env = require('./env');
+
+const pool = new Pool({
+  connectionString: env.databaseUrl,
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
+});
+
+pool.on('error', (err) => {
+  console.error('[PostgreSQL Pool Error]', err.message);
+});
+
+async function query(text, params) {
+  return pool.query(text, params);
+}
+
+async function withTransaction(callback) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await callback(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function checkConnection() {
+  const res = await pool.query('SELECT NOW() AS now, current_database() AS db');
+  return res.rows[0];
+}
+
+module.exports = { pool, query, withTransaction, checkConnection };
+

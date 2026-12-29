@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f8fafc;
+    color: #101623;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-soft;
+  }
+
+  .surface-elevated {
+    @apply bg-white border border-slate-200 rounded-2xl shadow-card;
+  }
+
+  .input-dark {
+    @apply w-full bg-[#F9FAFB] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#199A8E] focus:ring-2 focus:ring-[#199A8E]/15 transition-all;
+  }
+  .input-light {
+    @apply w-full bg-[#F9FAFB] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#199A8E] focus:ring-2 focus:ring-[#199A8E]/15 transition-all;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-[#199A8E] text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-[#148277] transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-indigo {
+    @apply inline-flex items-center justify-center gap-2 bg-[#5B4CE6] text-white font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-[#4B3DC9] transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white border border-slate-200 text-slate-700 font-medium text-sm px-4 py-2.5 rounded-full hover:bg-slate-50 hover:border-slate-300 transition-colors disabled:opacity-50;
+  }
+
+  .btn-emerald {
+    @apply inline-flex items-center justify-center gap-2 bg-[#199A8E] text-white font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-[#148277] transition-colors disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 font-medium text-sm px-3.5 py-2 rounded-full hover:bg-rose-100 transition-colors disabled:opacity-50;
+  }
+  .hero-gradient {
+    background: radial-gradient(circle at 12% 14%, #cdc3f9 0%, #e7e3fc 32%, #f9f7ff 54%, #fff8c8 100%);
+  }
+  .mint-banner {
+    background: linear-gradient(110deg, #e8f3f1 0%, #f1f8f7 55%, #dff0ed 100%);
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+}
