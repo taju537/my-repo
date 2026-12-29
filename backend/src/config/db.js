@@ -1,11 +1,16 @@
 const { Pool } = require('pg');
 const env = require('./env');
 
+const isLocalDb =
+  /localhost|127\.0\.0\.1/.test(env.databaseUrl) && process.env.PGSSL !== 'true';
+
 const pool = new Pool({
   connectionString: env.databaseUrl,
   max: 20,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
+  // Render & cloud PostgreSQL require SSL; local dev uses plain TCP
+  ssl: isLocalDb ? false : { rejectUnauthorized: false },
 });
 
 pool.on('error', (err) => {
@@ -37,4 +42,3 @@ async function checkConnection() {
 }
 
 module.exports = { pool, query, withTransaction, checkConnection };
-

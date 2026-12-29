@@ -22,10 +22,28 @@ const portalRoutes = require('./routes/portal.routes');
 
 const app = express();
 
+// Trust Render's reverse proxy so express-rate-limit reads real client IPs
+app.set('trust proxy', 1);
+
+const allowedOrigins = [
+  ...String(env.frontendUrl || '')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({
-    origin: [env.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin(origin, callback) {
+      // Allow server-to-server / health checks with no Origin header
+      if (!origin) return callback(null, true);
+      const clean = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(clean)) return callback(null, true);
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );

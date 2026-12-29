@@ -1,0 +1,49 @@
+# Render Blueprint for MedCore Healthcare & Diagnostic Center Platform
+# Deploys PostgreSQL + Backend (Node/Express) + Frontend (React/Vite Static Site)
+
+databases:
+  - name: medcore-db
+    databaseName: medcore_healthcare
+    user: medcore_user
+    plan: free
+
+services:
+  # 1. Backend REST API + Live SSE Stream
+  - type: web
+    name: medcore-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm run db:setup && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medcore-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 12h
+      - key: ADMIN_SECURITY_CODE
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+  # 2. Frontend React/Vite Static Site
+  - type: web
+    name: medcore-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false

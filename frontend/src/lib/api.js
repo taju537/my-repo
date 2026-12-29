@@ -1,4 +1,10 @@
-const BASE_URL = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const API_BASE_URL = `${API_ORIGIN}/api`;
+
+export function apiUrl(path) {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${cleanPath}`;
+}
 
 export function getToken() {
   return localStorage.getItem('medcore_token');
@@ -10,7 +16,11 @@ export function setToken(token) {
 }
 
 export async function api(path, { method = 'GET', body, params, raw = false } = {}) {
-  const url = new URL(`${BASE_URL}${path}`, window.location.origin);
+  const fullPath = apiUrl(path);
+  const url = /^https?:\/\//i.test(fullPath)
+    ? new URL(fullPath)
+    : new URL(fullPath, window.location.origin);
+
   if (params) {
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
@@ -22,7 +32,7 @@ export async function api(path, { method = 'GET', body, params, raw = false } = 
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const res = await fetch(url.pathname + url.search, {
+  const res = await fetch(url.toString(), {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -44,4 +54,3 @@ export async function api(path, { method = 'GET', body, params, raw = false } = 
   }
   return data;
 }
-
